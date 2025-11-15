@@ -56,7 +56,8 @@ public class SecurityConfig {
                                         "/test/rabbit",
                                         "/auth/check-mail",
                                         "/auth/verify-otp",
-                                        "/open-feign/**"
+                                        "/open-feign/**",
+                                        "/actuator/**"
                                 ).permitAll()
                                 .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                                 .anyRequest().authenticated())
