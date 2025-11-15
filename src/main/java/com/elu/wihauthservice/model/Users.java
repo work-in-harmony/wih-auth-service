@@ -27,7 +27,12 @@ public class Users {
     private RoleTypeUser roleUser;
     private AuthProvider  authProvider;
     private String oAuthProviderId;
+    private String FcmToken;
     private String profilePictureUrl;
+    private Boolean subscribed;
+    private Boolean registered;
     private Date createdAt;
     private Date updatedAt;
+
+    private Boolean blocked;
 }

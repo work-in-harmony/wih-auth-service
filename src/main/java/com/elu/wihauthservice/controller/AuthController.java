@@ -1,6 +1,8 @@
 package com.elu.wihauthservice.controller;
 
+import com.elu.wihauthservice.dto.ProfileResponseDto;
 import com.elu.wihauthservice.dto.ResponseDto;
+import com.elu.wihauthservice.dto.UpdateFcmTokenRequestDto;
 import com.elu.wihauthservice.dto.login.LoginRequestDto;
 import com.elu.wihauthservice.dto.login.LoginResponseDto;
 import com.elu.wihauthservice.dto.signup.SignUpRequestDto;
@@ -28,7 +30,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
-@CrossOrigin(origins = "http://localhost:5173")
+//@CrossOrigin(origins = "http://localhost:5173")
 public class AuthController {
 
     private final OtpService otpService;
@@ -44,6 +46,44 @@ public class AuthController {
     }
 
     private Logger LOGGER = LoggerFactory.getLogger(AuthController.class);
+
+    @PostMapping("/profile")
+    public ResponseEntity<ProfileResponseDto> getProfile(@RequestBody LoginRequestDto loginRequestDto) {
+        try {
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return null;
+    }
+
+    @PostMapping("/update-fcm-token")
+    public ResponseEntity<ResponseDto> updateFcmToken(@RequestBody UpdateFcmTokenRequestDto loginRequestDto) {
+        try {
+            LOGGER.info(loginRequestDto.toString());
+            Users exisitingUser = usersRepo.findByEmail(loginRequestDto.getEmail()).orElseThrow(() -> new Exception("User not found"));
+            exisitingUser.setFcmToken(loginRequestDto.getFcmToken());
+            usersRepo.save(exisitingUser);
+            ResponseDto responseDto = ResponseDto.builder()
+                    .status("success")
+                    .message("fmc token updated successfully")
+                    .registered(exisitingUser.getRegistered())
+                    .success(true)
+                    .subscribed(exisitingUser.getSubscribed())
+                    .code("200")
+                    .build();
+            return ResponseEntity.ok(responseDto);
+        } catch (Exception e) {
+            ResponseDto responseDto = ResponseDto.builder()
+                    .code("500")
+                    .subscribed(false)
+                    .registered(false)
+                    .success(false)
+                    .status("failed")
+                    .message(e.getMessage()).build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(responseDto);
+        }
+    }
 
 
     @PostMapping("/signup")
@@ -99,6 +139,8 @@ public class AuthController {
                         .status("success")
                         .code(existingUser.getProfilePictureUrl())
                         .message(email)
+                        .registered(existingUser.getRegistered())
+                        .subscribed(existingUser.getSubscribed())
                         .build();
                 return ResponseEntity.ok(responseDto);
             } catch (Exception e) {

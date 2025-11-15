@@ -38,7 +38,7 @@ public class AppUserDetailsService implements UserDetailsService {
         LOGGER.info(exsistingUser.toString());
 
         GrantedAuthority grantedAuthority =
-            new SimpleGrantedAuthority(exsistingUser.getRoleUser().name());
+            new SimpleGrantedAuthority(exsistingUser.getRoleAuthorization().name());
 
         return new User(
                 exsistingUser.getEmail(),

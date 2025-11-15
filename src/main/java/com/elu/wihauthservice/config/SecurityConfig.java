@@ -43,27 +43,29 @@ public class SecurityConfig {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(Customizer.withDefaults())
                 .sessionManagement(
                         session ->
                                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize ->
                         authorize
+                                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                                 .requestMatchers(
-                                    "/auth/login",
-                                    "/auth/signup",
-                                    "/auth/logout",
-                                    "/test/rabbit",
-                                    "/auth/check-mail",
-                                    "/auth/verify-otp"
+                                        "/auth/login",
+                                        "/auth/signup",
+                                        "/auth/logout",
+                                        "/test/rabbit",
+                                        "/auth/check-mail",
+                                        "/auth/verify-otp",
+                                        "/open-feign/**"
                                 ).permitAll()
+                                .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                                 .anyRequest().authenticated())
                 .oauth2Login(
                         oauth2 -> oauth2
-                        .userInfoEndpoint(userInfo -> userInfo
-                                .oidcUserService(customOAuth2UserService)
-                        )
-                        .successHandler(oAuth2AuthenticationSuccessHandler)
+                                .userInfoEndpoint(userInfo -> userInfo
+                                        .oidcUserService(customOAuth2UserService)
+                                )
+                                .successHandler(oAuth2AuthenticationSuccessHandler)
                 )
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exception ->
@@ -91,26 +93,27 @@ public class SecurityConfig {
     }
 
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-
-        // Explicitly allow specific origins (no wildcards)
-        configuration.setAllowedOrigins(Arrays.asList(
-                "http://localhost:5173",
-                "http://127.0.0.1:5173",
-                "http://192.168.49.2:5173"
-        ));
-
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept"));
-//        configuration.setExposedHeaders(Arrays.asList("Authorization")); // Expose headers if needed
-        configuration.setAllowCredentials(true);
-        configuration.setMaxAge(3600L); // 1 hour
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
-        return source;
-    }
+//    @Bean
+//    public CorsConfigurationSource corsConfigurationSource() {
+//        CorsConfiguration configuration = new CorsConfiguration();
+//
+//        // Explicitly allow specific origins (no wildcards)
+//        configuration.setAllowedOrigins(Arrays.asList(
+//                "http://localhost:5173",
+//                "http://127.0.0.1:5173",
+//                "http://192.168.49.2:5173"
+//        ));
+//
+//        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+//        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "Accept"));
+//
+////        configuration.setExposedHeaders(Arrays.asList("Authorization")); // Expose headers if needed
+//        configuration.setAllowCredentials(true);
+//        configuration.setMaxAge(3600L); // 1 hour
+//
+//        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+//        source.registerCorsConfiguration("/**", configuration);
+//        return source;
+//    }
 
 }

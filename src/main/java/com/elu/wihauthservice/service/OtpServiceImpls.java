@@ -60,7 +60,7 @@ public class OtpServiceImpls implements OtpService {
                 otpRepo.save(otpEntity);
             }
 
-// send mail always (whether updated or created)
+            // send mail always (whether updated or created)
             otpPublisher.sendEmail(email, otp);
 
             ResponseDto responseDto = ResponseDto.builder()
@@ -72,17 +72,6 @@ public class OtpServiceImpls implements OtpService {
                     .build();
 
             return ResponseEntity.ok(responseDto);
-
-//            ResponseDto responseDto = ResponseDto.builder()
-//                    .message("Email sent successfully")
-//                    .userExist(false)
-//                    .status("success")
-//                    .code("200")
-//                    .success(true)
-//                    .build();
-//            return ResponseEntity
-//                    .status(HttpStatus.OK)
-//                    .body(responseDto);
 
         } catch (Exception e) {
             ResponseDto responseDto = ResponseDto.builder()

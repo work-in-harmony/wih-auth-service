@@ -58,6 +58,22 @@ public class AuthServiceImpl implements AuthService {
             String email = request.getEmail();
             String password = request.getPassword();
             System.out.println("INCOMIGN DATA " + request.getEmail() + " " + request.getPassword());
+//            Users exisitingUser = usersRepo.findByEmail(request.getEmail()).orElse(null);
+//            if (exisitingUser != null) {
+//                if (exisitingUser.getBlocked() == true) {
+//                    LoginResponseDto loginResponseDto = LoginResponseDto.builder()
+//                            .subscribed(exisitingUser.getSubscribed())
+//                            .registered(exisitingUser.getRegistered())
+//                            .errorCode("404")
+//                            .role(exisitingUser.getRoleUser().name())
+//                            .message("User is blocked")
+//                            .success(false)
+//                            .email(exisitingUser.getEmail())
+//                            .build();
+//
+//                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(loginResponseDto);
+//                }
+//            }
             authenticationManager
                     .authenticate(
                             new UsernamePasswordAuthenticationToken(
@@ -85,6 +101,8 @@ public class AuthServiceImpl implements AuthService {
                     .message("Successfully logged in")
                     .email(user.getEmail())
                     .role(user.getRoleAuthorization().name())
+                    .registered(user.getRegistered())
+                    .subscribed(user.getSubscribed())
                     .token(jwtToken)
                     .build();
 
@@ -114,7 +132,7 @@ public class AuthServiceImpl implements AuthService {
         try {
             Optional<Users> existingUser = usersRepo.findByEmail(request.getEmail());
             System.out.println("the existing user is " + existingUser);
-            if (existingUser.isEmpty()) {
+            if (existingUser.isEmpty() || !existingUser.get().getRegistered()) {
                 SignUpResponseDto response = SignUpResponseDto.builder()
                         .success(true)
                         .message("user registered successfully")
@@ -130,11 +148,27 @@ public class AuthServiceImpl implements AuthService {
                         .authProvider(AuthProvider.LOCAL)
                         .profilePictureUrl(request.getProfilePictureUrl())
                         .createdAt(new Date())
-                        .updatedAt(new Date()).build();
+                        .updatedAt(new Date())
+                        .registered(false)
+                        .subscribed(false)
+                        .build();
                 usersRepo.save(user);
                 return ResponseEntity
                         .status(HttpStatus.CREATED)
                         .body(response);
+            } if (existingUser.get().getRegistered() && existingUser.get().getPasswordHash() == null) {
+                SignUpResponseDto response = SignUpResponseDto.builder()
+                        .success(true)
+                        .message("user registered successfully")
+                        .errorCode(HttpStatus.CREATED.toString())
+                        .build();
+                existingUser.get().setUpdatedAt(new Date());
+                existingUser.get().setPasswordHash(passwordEncoder.encode(request.getPassword()));
+                existingUser.get().setProfilePictureUrl(request.getProfilePictureUrl());
+                existingUser.get().setUsername(request.getUsername());
+                existingUser.get().setAuthProvider(AuthProvider.LOCAL);
+                usersRepo.save(existingUser.get());
+                return ResponseEntity.status(HttpStatus.CREATED).body(response);
             } else {
                 SignUpResponseDto response = SignUpResponseDto.builder()
                         .success(false)

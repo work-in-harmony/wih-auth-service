@@ -19,6 +19,9 @@ public class LoginResponseDto {
     private String email;         // User email
     private String role;          // User role (ADMIN/USER/etc.)
 
+    private Boolean registered;
+    private Boolean subscribed;
+
     // Failure-specific (optional)
     private String errorCode;     // e.g. "INVALID_CREDENTIALS", "ACCOUNT_LOCKED"
 }

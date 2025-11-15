@@ -15,5 +15,7 @@ public class ResponseDto {
     private String status;
     private String code;
     private boolean userExist;
+    private Boolean registered;
+    private Boolean subscribed;
     private boolean success;
 }

@@ -16,14 +16,14 @@ public class OtpController {
     private final OtpPublisher otpPublisher;
     private OtpService otpService;
 
-//    @GetMapping("/auth/check-mail")
-//    public ResponseEntity<ResponseDto> sendOtp(@RequestBody String email) {
-//        try {
-//            return otpService.sendOtp(email);
-//        } catch (Exception e) {
-//            return ResponseEntity.badRequest().build();
-//        }
-//    }
+    @GetMapping("/auth/check-mail")
+    public ResponseEntity<ResponseDto> sendOtp(@RequestBody String email) {
+        try {
+            return otpService.sendOtp(email);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
 
     @GetMapping("/test/rabbit")
     public ResponseEntity<ResponseDto> testRabbit() {
